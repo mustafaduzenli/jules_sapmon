@@ -1,0 +1,170 @@
+*---------------------------------------------------------------------*
+*       Data Dictionary Definitions (ZBC_MON)
+*       Package: ZBC_MON
+*---------------------------------------------------------------------*
+
+*---------------------------------------------------------------------*
+* DOMAINS
+*---------------------------------------------------------------------*
+* ZBC_MON_D01 (System Type)
+*   CHAR 3
+*   Values: ERP, PO, MII
+
+* ZBC_MON_D02 (Source Type)
+*   CHAR 10
+*   Values: IDOC, APLG, QIN, QOUT, ST22, SM13, CHECK
+
+* ZBC_MON_D03 (Module)
+*   CHAR 10, Upper Case
+*   (No fixed values, creates flexibility)
+
+*---------------------------------------------------------------------*
+* DATA ELEMENTS
+*---------------------------------------------------------------------*
+* ZBC_MON_E01 (System Type)     -> Domain: ZBC_MON_D01
+* ZBC_MON_E02 (Source Type)     -> Domain: ZBC_MON_D02
+* ZBC_MON_E03 (Module)          -> Domain: ZBC_MON_D03
+* ZBC_MON_E_STAT (Status)       -> Domain: CHAR1 (N=New, I=InProcess, R=Resolved)
+
+*---------------------------------------------------------------------*
+* TABLES
+*---------------------------------------------------------------------*
+
+* Table: ZBC_MON_T01 (System Inventory)
+*---------------------------------------------------------------------*
+* FIELD       | TYPE         | LEN | DESCRIPTION
+* MANDT       | CLNT         | 3   | Client
+* SYS_ID      | CHAR         | 10  | System ID (Key)
+* SYS_TYPE    | ZBC_MON_E01  | 3   | System Type (ERP/PO/MII)
+* ACTIVE      | BOOLE_D      | 1   | Is Active?
+* RFC_DEST    | RFCDEST      | 32  | RFC Destination
+* HTTP_DEST   | RFCDEST      | 32  | HTTP Destination
+* DBCON_NAME  | DBCON_NAME   | 30  | DB Connection Name
+* TIME_ZONE   | TZONREF      | 6   | Time Zone
+* SRC_IDOC    | BOOLE_D      | 1   | Collect IDocs?
+* SRC_APLG    | BOOLE_D      | 1   | Collect App Logs?
+* SRC_QIN     | BOOLE_D      | 1   | Collect Queue In?
+* SRC_QOUT    | BOOLE_D      | 1   | Collect Queue Out?
+* SRC_ST22    | BOOLE_D      | 1   | Collect Dumps?
+* SRC_SM13    | BOOLE_D      | 1   | Collect Update Errors?
+* SRC_CHECK   | BOOLE_D      | 1   | Run Checks?
+* REMARK      | CHAR         | 255 | Description
+* CREATED_AT  | TIMESTAMPL   | 21  | Created Timestamp
+* CREATED_BY  | SYUNAME      | 12  | Created By
+
+* Table: ZBC_MON_T03 (Collector Parameters)
+*---------------------------------------------------------------------*
+* FIELD       | TYPE         | LEN | DESCRIPTION
+* MANDT       | CLNT         | 3   | Client
+* SYS_ID      | CHAR         | 10  | System ID (Key)
+* SRC_TYPE    | ZBC_MON_E02  | 10  | Source Type (Key)
+* MAX_ROWS    | INT4         | 10  | Max Rows to Fetch
+* SINCE_MIN   | INT4         | 10  | Fetch Data Since (Minutes)
+
+* Table: ZBC_MON_T06 (IDoc Type -> Module)
+*---------------------------------------------------------------------*
+* FIELD       | TYPE         | LEN | DESCRIPTION
+* MANDT       | CLNT         | 3   | Client
+* MESTYP      | CHAR         | 30  | Message Type (Key)
+* IDOCTYP     | CHAR         | 30  | IDoc Type (Key)
+* CIMTYP      | CHAR         | 30  | CIM Type (Key)
+* MODULE      | ZBC_MON_E03  | 10  | Module Code
+
+* Table: ZBC_MON_T10 (Event Repository)
+*---------------------------------------------------------------------*
+* FIELD       | TYPE         | LEN | DESCRIPTION
+* MANDT       | CLNT         | 3   | Client
+* ERR_GUID    | RAW          | 16  | UUID (Key)
+* SYS_ID      | CHAR         | 10  | Source System ID
+* SRC_TYPE    | ZBC_MON_E02  | 10  | Source Type (IDOC, ST22...)
+* REF_ID      | CHAR         | 30  | Main Reference (DOCNUM, QUEUE...)
+* REF_CTX     | CHAR         | 120 | Context (Key=Value pairs)
+* TIMESTMP    | TIMESTAMPL   | 21  | Occurrence Time
+* MSGTY       | MSGTY        | 1   | Message Type
+* MSGID       | ARBGB        | 20  | Message Class
+* MSGNO       | MSGNR        | 3   | Message Number
+* MSGV1       | MSGV1        | 50  | Variable 1
+* MSGV2       | MSGV2        | 50  | Variable 2
+* MSGV3       | MSGV3        | 50  | Variable 3
+* MSGV4       | MSGV4        | 50  | Variable 4
+* MESSAGE     | CHAR         | 255 | Full Message Text
+* STATUS      | ZBC_MON_E_STAT| 1  | Status (New, InProg, Resolved)
+* MODULE      | ZBC_MON_E03  | 10  | Module
+* ASSIGNED_TO | SYUNAME      | 12  | Assigned User
+* PROB_ID     | CHAR         | 10  | Problem ID
+* SOL_ID      | CHAR         | 10  | Solution ID
+* SIG_HASH    | CHAR         | 32  | Signature Hash (for dedupe)
+* CREATED_AT  | TIMESTAMPL   | 21  | Record Creation TS
+
+* Table: ZBC_MON_T20 (Thresholds)
+*---------------------------------------------------------------------*
+* FIELD       | TYPE         | LEN | DESCRIPTION
+* MANDT       | CLNT         | 3   | Client
+* THRESH_ID   | CHAR         | 10  | Threshold ID (Key)
+* SYS_ID      | CHAR         | 10  | System Filter (Empty=All)
+* SRC_TYPE    | ZBC_MON_E02  | 10  | Source Filter
+* MODULE      | ZBC_MON_E03  | 10  | Module Filter
+* WINDOW_MIN  | INT4         | 10  | Time Window (Minutes)
+* LIMIT_VAL   | INT4         | 10  | Limit Value (Count)
+* ACTIVE      | BOOLE_D      | 1   | Active?
+
+* Table: ZBC_MON_T21 (Subscriptions)
+*---------------------------------------------------------------------*
+* FIELD       | TYPE         | LEN | DESCRIPTION
+* MANDT       | CLNT         | 3   | Client
+* THRESH_ID   | CHAR         | 10  | Threshold ID (Key)
+* TARGET_TYPE | CHAR         | 4   | USR or MAIL (Key)
+* TARGET_KEY  | CHAR         | 120 | User ID or Email Address (Key)
+* NOTIF_TYPE  | CHAR         | 4   | MAIL or MSG
+
+* Table: ZBC_MON_T22 (Notification Log)
+*---------------------------------------------------------------------*
+* FIELD       | TYPE         | LEN | DESCRIPTION
+* MANDT       | CLNT         | 3   | Client
+* NOTIF_GUID  | RAW          | 16  | UUID (Key)
+* THRESH_ID   | CHAR         | 10  | Threshold ID
+* SENT_AT     | TIMESTAMPL   | 21  | Sent Timestamp
+* BODY_HASH   | CHAR         | 32  | Hash of body to prevent spam
+* STATUS      | CHAR         | 1   | S=Success, E=Error
+
+* Table: ZBC_MON_T30 (Problems)
+*---------------------------------------------------------------------*
+* FIELD       | TYPE         | LEN | DESCRIPTION
+* MANDT       | CLNT         | 3   | Client
+* PROB_ID     | CHAR         | 10  | Problem ID (Key)
+* TITLE       | CHAR         | 60  | Short Title
+* DESCR       | CHAR         | 255 | Description
+
+* Table: ZBC_MON_T31 (Solutions)
+*---------------------------------------------------------------------*
+* FIELD       | TYPE         | LEN | DESCRIPTION
+* MANDT       | CLNT         | 3   | Client
+* SOL_ID      | CHAR         | 10  | Solution ID (Key)
+* STEPS       | STRING       | 0   | Solution Steps (Long text)
+
+* Table: ZBC_MON_T32 (Problem <-> Solution)
+*---------------------------------------------------------------------*
+* FIELD       | TYPE         | LEN | DESCRIPTION
+* MANDT       | CLNT         | 3   | Client
+* PROB_ID     | CHAR         | 10  | Problem ID (Key)
+* SOL_ID      | CHAR         | 10  | Solution ID (Key)
+
+* Table: ZBC_MON_T40 (Check Definitions)
+*---------------------------------------------------------------------*
+* FIELD       | TYPE         | LEN | DESCRIPTION
+* MANDT       | CLNT         | 3   | Client
+* CHECK_ID    | CHAR         | 10  | Check ID (Key)
+* CHECK_TYPE  | CHAR         | 10  | Type (PING, COUNT)
+* PARAM_1     | CHAR         | 120 | Parameter 1 (e.g., Table Name)
+* PARAM_2     | CHAR         | 120 | Parameter 2 (e.g., Where Clause)
+
+* Table: ZBC_MON_T41 (Check Runs)
+*---------------------------------------------------------------------*
+* FIELD       | TYPE         | LEN | DESCRIPTION
+* MANDT       | CLNT         | 3   | Client
+* RUN_GUID    | RAW          | 16  | UUID (Key)
+* CHECK_ID    | CHAR         | 10  | Check ID
+* SYS_ID      | CHAR         | 10  | System
+* RUN_TS      | TIMESTAMPL   | 21  | Run Timestamp
+* STATUS      | CHAR         | 4   | OK, ERR
+* MESSAGE     | CHAR         | 255 | Result Message
