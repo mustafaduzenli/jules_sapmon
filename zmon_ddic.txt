@@ -1,0 +1,44 @@
+*---------------------------------------------------------------------*
+*       Data Dictionary Definitions (Pseudo-DDL for ABAP)
+*---------------------------------------------------------------------*
+
+* Table: ZMON_ERROR (Error Log)
+* Description: Stores raw error logs from remote systems
+*---------------------------------------------------------------------*
+* FIELD       | TYPE         | LEN | DESCRIPTION
+* MANDT       | CLNT         | 3   | Client
+* ERROR_ID    | RAW          | 16  | UUID (Key)
+* SYSTEM_ID   | CHAR         | 10  | Source System (ECC, PO, MII)
+* LOG_DATE    | DATS         | 8   | Log Date
+* LOG_TIME    | TIMS         | 6   | Log Time
+* INTERFACE   | CHAR         | 30  | Interface Name / ID
+* MSG_CLASS   | CHAR         | 20  | Message Class
+* MSG_NUMBER  | NUMC         | 3   | Message Number
+* MSG_TEXT    | CHAR         | 255 | Full Error Text
+* STATUS      | CHAR         | 1   | Status (N=New, P=Processed)
+
+*---------------------------------------------------------------------*
+* Table: ZMON_PROBLEM (Problem Management)
+* Description: Consolidated alerts/problems
+*---------------------------------------------------------------------*
+* FIELD       | TYPE         | LEN | DESCRIPTION
+* MANDT       | CLNT         | 3   | Client
+* PROBLEM_ID  | CHAR         | 10  | Problem ID (Key)
+* SYSTEM_ID   | CHAR         | 10  | Related System
+* CREATED_AT  | DEC          | 15  | Timestamp
+* PRIORITY    | CHAR         | 1   | Priority (1=High, 2=Med, 3=Low)
+* STATUS      | CHAR         | 1   | Status (O=Open, I=In Progress, C=Closed)
+* ASSIGNED_TO | CHAR         | 12  | User ID
+* DESCRIPTION | CHAR         | 255 | Problem Description
+
+*---------------------------------------------------------------------*
+* Table: ZMON_CONFIG (Configuration)
+* Description: Monitoring rules and thresholds
+*---------------------------------------------------------------------*
+* FIELD       | TYPE         | LEN | DESCRIPTION
+* MANDT       | CLNT         | 3   | Client
+* SYSTEM_ID   | CHAR         | 10  | System ID (Key)
+* INTERFACE   | CHAR         | 30  | Interface Name (Key)
+* ACTIVE      | CHAR         | 1   | Monitoring Active (X=Yes)
+* THRESHOLD   | INT4         | 10  | Error Count Threshold
+* RFC_DEST    | CHAR         | 32  | RFC Destination for System
